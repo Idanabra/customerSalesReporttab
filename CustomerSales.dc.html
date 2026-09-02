@@ -39,21 +39,21 @@
   <div style="display:grid;grid-template-columns:minmax(380px,1.05fr) minmax(340px,0.95fr);gap:16px;margin-bottom:16px;align-items:stretch">
 
     <!-- pie by category -->
-    <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Card" hint-size="100%,280px" title="מכירות לפי קטגוריה" subtitle="חלוקת סה״כ ₪ באחוזים">
+    <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Card" hint-size="100%,280px" title="מכירות לפי קטגוריה" subtitle="לחיצה כפולה לפירוט קטגוריה">
       <div style="display:flex;align-items:center;gap:20px;padding:4px 0">
         <svg viewBox="0 0 200 200" style="width:132px;height:132px;flex-shrink:0;transform:rotate(-90deg)">
           <sc-for list="{{ slices }}" as="s" hint-placeholder-count="5">
-            <path d="{{ s.d }}" fill="{{ s.color }}"></path>
+            <path d="{{ s.d }}" fill="{{ s.color }}" onDoubleClick="{{ s.drill }}" style="{{ s.pathStyle }}"></path>
           </sc-for>
           <circle cx="100" cy="100" r="52" fill="#ffffff"></circle>
         </svg>
         <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0">
           <sc-for list="{{ slices }}" as="s" hint-placeholder-count="5">
-            <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+            <div onDoubleClick="{{ s.drill }}" title="לחיצה כפולה לפירוט" style="{{ s.rowStyle }}">
               <span style="width:10px;height:10px;border-radius:2px;flex-shrink:0;background:{{ s.color }}"></span>
               <span style="flex:1;min-width:52px">{{ s.label }}</span>
-              <span style="font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr;color:var(--sapContent_LabelColor);flex-shrink:0">{{ s.pct }}</span>
-              <span style="font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr;font-weight:600;text-align:left;flex-shrink:0">{{ s.amount }}</span>
+              <span style="font-family:var(--sapContent_MonospaceFontFamily,monospace);direction:ltr;color:var(--sapContent_LabelColor);flex-shrink:0">{{ s.pct }}</span>
+              <span style="font-family:var(--sapContent_MonospaceFontFamily,monospace);direction:ltr;font-weight:600;text-align:left;flex-shrink:0">{{ s.amount }}</span>
             </div>
           </sc-for>
         </div>
@@ -61,14 +61,14 @@
     </x-import>
 
     <!-- top 5 bars -->
-    <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Card" hint-size="100%,280px" title="חמשת המוצרים המובילים" subtitle="לפי סה״כ ₪">
+    <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Card" hint-size="100%,280px" title="חמשת המוצרים המובילים" subtitle="לחיצה כפולה לפירוט מוצר">
       <div style="display:flex;flex-direction:column;gap:14px;padding:4px 0">
         <sc-for list="{{ topItems }}" as="t" hint-placeholder-count="5">
-          <div style="display:flex;flex-direction:column;gap:5px">
+          <div onDoubleClick="{{ t.drill }}" title="לחיצה כפולה לפירוט" style="{{ t.rowStyle }}">
             <div style="display:flex;align-items:baseline;gap:8px;font-size:13px">
               <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.label }}</span>
-              <span style="font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr;color:var(--sapContent_LabelColor);font-size:12px">{{ t.pct }}</span>
-              <span style="font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr;font-weight:600">{{ t.amount }}</span>
+              <span style="font-family:var(--sapContent_MonospaceFontFamily,monospace);direction:ltr;color:var(--sapContent_LabelColor);font-size:12px">{{ t.pct }}</span>
+              <span style="font-family:var(--sapContent_MonospaceFontFamily,monospace);direction:ltr;font-weight:600">{{ t.amount }}</span>
             </div>
             <div style="height:10px;border-radius:5px;background:var(--sapBackgroundColor);overflow:hidden">
               <div style="height:100%;border-radius:5px;background:{{ t.color }};width:{{ t.width }}"></div>
@@ -128,6 +128,15 @@
       </sc-if>
     </div>
 
+    <sc-if value="{{ hasDrill }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:6px;height:26px;padding:0 6px 0 10px;border-radius:6px;background:var(--sapButton_Selected_Background,#e1f4ff);color:var(--sapSelectedColor);font-size:13px;font-weight:600">
+        <span>{{ drillText }}</span>
+        <span onClick="{{ clearDrill }}" style="cursor:pointer;display:flex;align-items:center">
+          <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Icon" hint-size="14px,14px" name="decline" size="0.75rem"></x-import>
+        </span>
+      </div>
+    </sc-if>
+
     <sc-if value="{{ hasDateFilter }}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;align-items:center;gap:6px;height:26px;padding:0 6px 0 10px;border-radius:6px;background:var(--sapButton_Selected_Background,#e1f4ff);color:var(--sapContent_LabelColor);font-size:13px">
         <span>{{ dateRangeText }}</span>
@@ -173,6 +182,7 @@ class Component extends DCLogic {
   state = {
     query: "", sortKey: null, dir: "asc",
     dateOpen: false, preset: null,
+    drillCat: null, drillSku: null,
     fromDate: "2026-08-30", fromTime: "00:00",
     toDate: "2026-09-05", toTime: "23:59",
   };
@@ -258,57 +268,76 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const { query, sortKey, dir, dateOpen, preset } = this.state;
+    const { query, sortKey, dir, dateOpen, preset, drillCat, drillSku } = this.state;
     const q = query.trim().toLowerCase();
     const range = this.presetRange(preset);
 
-    let rows = this.data.filter(r =>
+    // charts read the un-drilled set so drilling never collapses them
+    const chartRows = this.data.filter(r =>
       (!q || (r.item + " " + r.sku + " " + r.cat).toLowerCase().includes(q)) &&
       (!range || (r.date >= range[0] && r.date <= range[1])));
+
+    let rows = chartRows.filter(r =>
+      (!drillCat || r.cat === drillCat) &&
+      (!drillSku || r.sku === drillSku));
     if (sortKey) {
       const key = sortKey === "total" ? (r => this.total(r)) : (r => r[sortKey]);
       rows = [...rows].sort((a, b) => key(a) > key(b) ? 1 : -1);
       if (dir === "desc") rows.reverse();
     }
 
-    const grand = rows.reduce((s, r) => s + this.total(r), 0) || 1;
+    const grand = chartRows.reduce((s, r) => s + this.total(r), 0) || 1;
 
     // pie by category
     const catOrder = [];
     const byCat = {};
-    rows.forEach(r => {
+    chartRows.forEach(r => {
       if (!(r.cat in byCat)) { byCat[r.cat] = 0; catOrder.push(r.cat); }
       byCat[r.cat] += this.total(r);
     });
     const catList = catOrder.map(c => ({ label: c, value: byCat[c] })).sort((a, b) => b.value - a.value);
+    const legendBase = "display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none;padding:2px 6px;margin:-2px -6px;border-radius:6px;";
     let acc = 0;
     const slices = catList.map((c, i) => {
       const frac = c.value / grand;
       const d = this.arc(acc, acc + frac, 95);
       acc += frac;
+      const on = drillCat === c.label;
       return {
         label: c.label, color: this.palette[i % this.palette.length], d,
         pct: Math.round(frac * 100) + "%", amount: this.ils0(c.value),
+        drill: () => this.setState({ drillCat: on ? null : c.label, drillSku: null }),
+        pathStyle: "cursor:pointer;transition:opacity .12s;opacity:" + (!drillCat || on ? 1 : 0.35),
+        rowStyle: legendBase + (on
+          ? "background:var(--sapList_SelectionBackgroundColor,#e1f4ff);font-weight:700"
+          : "background:transparent;opacity:" + (drillCat ? 0.55 : 1)),
       };
     });
 
     // top 5 items by ILS
-    const ranked = [...rows].sort((a, b) => this.total(b) - this.total(a)).slice(0, 5);
+    const ranked = [...chartRows].sort((a, b) => this.total(b) - this.total(a)).slice(0, 5);
     const max = ranked.length ? this.total(ranked[0]) : 1;
-    const topItems = ranked.map((r, i) => ({
-      label: r.item,
-      amount: this.ils0(this.total(r)),
-      pct: Math.round((this.total(r) / grand) * 100) + "%",
-      width: ((this.total(r) / max) * 100).toFixed(1) + "%",
-      color: this.palette[i % this.palette.length],
-    }));
+    const topItems = ranked.map((r, i) => {
+      const on = drillSku === r.sku;
+      return {
+        label: r.item,
+        amount: this.ils0(this.total(r)),
+        pct: Math.round((this.total(r) / grand) * 100) + "%",
+        width: ((this.total(r) / max) * 100).toFixed(1) + "%",
+        color: this.palette[i % this.palette.length],
+        drill: () => this.setState({ drillSku: on ? null : r.sku, drillCat: null }),
+        rowStyle: "display:flex;flex-direction:column;gap:5px;cursor:pointer;user-select:none;padding:3px 6px;margin:-3px -6px;border-radius:6px;transition:background .12s;"
+          + (on ? "background:var(--sapList_SelectionBackgroundColor,#e1f4ff);font-weight:700"
+                : "background:transparent;opacity:" + (drillSku ? 0.55 : 1)),
+      };
+    });
 
     const th = "padding:10px 12px;text-align:right;font-weight:700;color:var(--sapTextColor);white-space:nowrap;cursor:pointer;user-select:none;border-bottom:2px solid var(--sapList_BorderColor)";
     const thNum = th + ";text-align:left";
     const td = "padding:11px 12px;color:var(--sapTextColor);vertical-align:middle;text-align:right;font-weight:500";
     const tdNum = td + ";text-align:left";
-    const tdMono = tdNum + ";font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr";
-    const tdSku = td + ";font-family:var(--sapMonospaceFontFamily,monospace)";
+    const tdMono = tdNum + ";font-family:var(--sapContent_MonospaceFontFamily,monospace);direction:ltr";
+    const tdSku = td + ";font-family:var(--sapContent_MonospaceFontFamily,monospace)";
     const tdTotal = tdMono + ";font-weight:600;color:var(--sapTitleColor)";
     const tdUom = td + ";color:var(--sapContent_LabelColor)";
 
@@ -375,6 +404,11 @@ class Component extends DCLogic {
     return {
       query, cols, sortedRows, slices, topItems,
       dateOpen, presets,
+      hasDrill: !!(drillCat || drillSku),
+      drillText: drillCat
+        ? "קטגוריה: " + drillCat
+        : (drillSku ? "מוצר: " + ((this.data.find(r => r.sku === drillSku) || {}).item || drillSku) : ""),
+      clearDrill: () => this.setState({ drillCat: null, drillSku: null }),
       dateRef: (el) => this._dateEl = el,
       toggleDate: () => this.setState(s => ({ dateOpen: !s.dateOpen })),
       closeDate: () => this.setState({ dateOpen: false }),
