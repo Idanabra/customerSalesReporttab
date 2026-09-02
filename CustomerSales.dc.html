@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/sap-desgin-f0bcbbaf-e145-41e6-8360-d978d1a46609/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/sap-desgin-f0bcbbaf-e145-41e6-8360-d978d1a46609/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/sap-desgin-f0bcbbaf-e145-41e6-8360-d978d1a46609/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/sap-desgin-f0bcbbaf-e145-41e6-8360-d978d1a46609/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/sap-desgin-f0bcbbaf-e145-41e6-8360-d978d1a46609/tokens/elevation.css">
+  <link rel="stylesheet" href="_ds/sap-desgin-f0bcbbaf-e145-41e6-8360-d978d1a46609/styles.css">
+  <script src="_ds/sap-desgin-f0bcbbaf-e145-41e6-8360-d978d1a46609/_ds_bundle.js"></script>
+  <style>
+    html,body{margin:0;height:100%}
+    a{color:var(--sapLinkColor);text-decoration:none}
+    a:hover{text-decoration:underline}
+  </style>
+</helmet>
+<template id="__bundler_thumbnail" data-bg-color="#0070f2">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect x="200" y="180" width="800" height="440" rx="24" fill="#ffffff"/>
+    <circle cx="420" cy="360" r="90" fill="#0057d2"/>
+    <path d="M420 270 A90 90 0 0 1 510 360 L420 360 Z" fill="#df1278"/>
+    <rect x="600" y="300" width="300" height="18" rx="9" fill="#c5ccd3"/>
+    <rect x="600" y="350" width="230" height="18" rx="9" fill="#dce1e6"/>
+    <rect x="600" y="400" width="170" height="18" rx="9" fill="#dce1e6"/>
+    <rect x="260" y="510" width="680" height="14" rx="7" fill="#dce1e6"/>
+    <rect x="260" y="555" width="680" height="14" rx="7" fill="#dce1e6"/>
+  </svg>
+</template>
+<div dir="rtl" style="min-height:100vh;background:var(--sapBackgroundColor);font-family:var(--sapFontFamily);color:var(--sapTextColor);padding:24px">
+
+  <!-- charts row -->
+  <div style="display:grid;grid-template-columns:minmax(380px,1.05fr) minmax(340px,0.95fr);gap:16px;margin-bottom:16px;align-items:stretch">
+
+    <!-- pie by category -->
+    <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Card" hint-size="100%,280px" title="מכירות לפי קטגוריה" subtitle="חלוקת סה״כ ₪ באחוזים">
+      <div style="display:flex;align-items:center;gap:20px;padding:4px 0">
+        <svg viewBox="0 0 200 200" style="width:132px;height:132px;flex-shrink:0;transform:rotate(-90deg)">
+          <sc-for list="{{ slices }}" as="s" hint-placeholder-count="5">
+            <path d="{{ s.d }}" fill="{{ s.color }}"></path>
+          </sc-for>
+          <circle cx="100" cy="100" r="52" fill="#ffffff"></circle>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0">
+          <sc-for list="{{ slices }}" as="s" hint-placeholder-count="5">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+              <span style="width:10px;height:10px;border-radius:2px;flex-shrink:0;background:{{ s.color }}"></span>
+              <span style="flex:1;min-width:52px">{{ s.label }}</span>
+              <span style="font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr;color:var(--sapContent_LabelColor);flex-shrink:0">{{ s.pct }}</span>
+              <span style="font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr;font-weight:600;text-align:left;flex-shrink:0">{{ s.amount }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </x-import>
+
+    <!-- top 5 bars -->
+    <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Card" hint-size="100%,280px" title="חמשת המוצרים המובילים" subtitle="לפי סה״כ ₪">
+      <div style="display:flex;flex-direction:column;gap:14px;padding:4px 0">
+        <sc-for list="{{ topItems }}" as="t" hint-placeholder-count="5">
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;align-items:baseline;gap:8px;font-size:13px">
+              <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.label }}</span>
+              <span style="font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr;color:var(--sapContent_LabelColor);font-size:12px">{{ t.pct }}</span>
+              <span style="font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr;font-weight:600">{{ t.amount }}</span>
+            </div>
+            <div style="height:10px;border-radius:5px;background:var(--sapBackgroundColor);overflow:hidden">
+              <div style="height:100%;border-radius:5px;background:{{ t.color }};width:{{ t.width }}"></div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </x-import>
+  </div>
+
+  <!-- search bar + date filter -->
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+    <div style="width:300px">
+      <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Input" hint-size="300px,36px"
+        icon="search" placeholder="חיפוש מוצר או מק״ט…" value="{{ query }}" onChange="{{ onSearch }}"></x-import>
+    </div>
+
+    <div ref="{{ dateRef }}" style="position:relative">
+      <button onClick="{{ toggleDate }}" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;font-family:var(--sapFontFamily);font-size:14px;border-radius:8px;cursor:pointer;background:{{ dateBtnBg }};border:1px solid {{ dateBtnBorder }};color:{{ dateBtnColor }}">
+        <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Icon" hint-size="16px,16px" name="appointment-2" size="1rem"></x-import>
+        <span>{{ dateBtnLabel }}</span>
+        <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Icon" hint-size="16px,16px" name="slim-arrow-down" size="0.875rem"></x-import>
+      </button>
+
+      <sc-if value="{{ dateOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;top:42px;right:0;width:290px;background:#ffffff;border-radius:8px;box-shadow:var(--sapContent_Shadow3,0 8px 24px rgba(34,53,72,.24));z-index:20;overflow:hidden;padding:6px 0">
+          <sc-for list="{{ presets }}" as="p" hint-placeholder-count="6">
+            <div onClick="{{ p.select }}" onMouseEnter="{{ p.onEnter }}" onMouseLeave="{{ p.onLeave }}" style="{{ p.style }}">{{ p.label }}</div>
+          </sc-for>
+
+          <div style="height:1px;background:var(--sapList_BorderColor);margin:6px 0"></div>
+          <div onClick="{{ selectCustom }}" onMouseEnter="{{ customEnter }}" onMouseLeave="{{ customLeave }}" style="{{ customRowStyle }}">מותאם</div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px 6px">
+            <div style="display:flex;align-items:center;gap:6px;border:1px solid var(--sapField_BorderColor);border-radius:4px;padding:0 8px;height:34px;background:#ffffff">
+              <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Icon" hint-size="16px,16px" name="date-time" size="1rem"></x-import>
+              <input type="time" value="{{ fromTime }}" onChange="{{ setFromTime }}" style="{{ timeInputStyle }}">
+              <span style="width:1px;height:18px;background:var(--sapList_BorderColor)"></span>
+              <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Icon" hint-size="16px,16px" name="appointment-2" size="1rem"></x-import>
+              <input type="date" value="{{ fromDate }}" onChange="{{ setFromDate }}" style="{{ dateInputStyle }}">
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;border:1px solid var(--sapField_BorderColor);border-radius:4px;padding:0 8px;height:34px;background:#ffffff">
+              <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Icon" hint-size="16px,16px" name="date-time" size="1rem"></x-import>
+              <input type="time" value="{{ toTime }}" onChange="{{ setToTime }}" style="{{ timeInputStyle }}">
+              <span style="width:1px;height:18px;background:var(--sapList_BorderColor)"></span>
+              <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Icon" hint-size="16px,16px" name="appointment-2" size="1rem"></x-import>
+              <input type="date" value="{{ toDate }}" onChange="{{ setToDate }}" style="{{ dateInputStyle }}">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;padding:6px 12px 10px">
+            <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Button" hint-size="auto,32px" design="transparent" onClick="{{ clearDate }}">נקה</x-import>
+            <div style="flex:1"></div>
+            <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Button" hint-size="auto,32px" design="emphasized" onClick="{{ closeDate }}">אישור</x-import>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ hasDateFilter }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:6px;height:26px;padding:0 6px 0 10px;border-radius:6px;background:var(--sapButton_Selected_Background,#e1f4ff);color:var(--sapContent_LabelColor);font-size:13px">
+        <span>{{ dateRangeText }}</span>
+        <span onClick="{{ clearDate }}" style="cursor:pointer;display:flex;align-items:center">
+          <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Icon" hint-size="14px,14px" name="decline" size="0.75rem"></x-import>
+        </span>
+      </div>
+    </sc-if>
+  </div>
+
+  <!-- table card -->
+  <x-import component-from-global-scope="SAPHorizonDesignSystem_f0bcbb.Card" hint-size="100%,400px" body-style="{{ cardBodyStyle }}" style="{{ cardStyle }}">
+    <div style="font-size:14px;overflow-x:auto">
+      <div style="display:grid;grid-template-columns:72px minmax(150px,1fr) 96px 60px 80px 104px 76px 116px;min-width:760px;background:var(--sapBackgroundColor)">
+        <sc-for list="{{ cols }}" as="col" hint-placeholder-count="8">
+          <div onClick="{{ col.sort }}" style="{{ col.thStyle }}">{{ col.label }}</div>
+        </sc-for>
+      </div>
+      <sc-for list="{{ sortedRows }}" as="row" hint-placeholder-count="14">
+        <div onMouseEnter="{{ row.onEnter }}" onMouseLeave="{{ row.onLeave }}" style="display:grid;grid-template-columns:72px minmax(150px,1fr) 96px 60px 80px 104px 76px 116px;min-width:760px;transition:background .15s;border-bottom:1px solid var(--sapList_BorderColor)">
+          <div style="{{ tdSku }}"><a href="javascript:void(0)">{{ row.sku }}</a></div>
+          <div style="{{ td }}">{{ row.item }}</div>
+          <div style="{{ tdMono }}">{{ row.date }}</div>
+          <div style="{{ tdNum }}">{{ row.qty }}</div>
+          <div style="{{ tdUom }}">{{ row.uom }}</div>
+          <div style="{{ tdMono }}">{{ row.unit }}</div>
+          <div style="{{ tdNum }}">{{ row.disc }}</div>
+          <div style="{{ tdTotal }}">{{ row.total }}</div>
+        </div>
+      </sc-for>
+      <div style="display:grid;grid-template-columns:72px minmax(150px,1fr) 96px 60px 80px 104px 76px 116px;min-width:760px;background:var(--sapBackgroundColor);font-weight:700;border-top:2px solid var(--sapList_BorderColor)">
+        <div style="{{ tdFoot }};grid-column:span 5">סה״כ</div>
+        <div style="{{ tdFoot }}"></div>
+        <div style="{{ tdFoot }}"></div>
+        <div style="{{ tdFootMono }}">{{ grandTotal }}</div>
+      </div>
+    </div>
+  </x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    query: "", sortKey: null, dir: "asc",
+    dateOpen: false, preset: null,
+    fromDate: "2026-08-30", fromTime: "00:00",
+    toDate: "2026-09-05", toTime: "23:59",
+  };
+
+  today = new Date("2026-09-02T12:00:00");
+
+  componentDidMount() {
+    this._away = (e) => {
+      if (this.state.dateOpen && this._dateEl && !this._dateEl.contains(e.target)) {
+        this.setState({ dateOpen: false });
+      }
+    };
+    document.addEventListener("mousedown", this._away);
+  }
+  componentWillUnmount() { document.removeEventListener("mousedown", this._away); }
+
+  iso(d) { return d.toISOString().slice(0, 10); }
+
+  presetRange(key) {
+    const t = this.today, y = t.getFullYear();
+    const shift = (n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d; };
+    if (key === "week") { const d = new Date(t); d.setDate(d.getDate() - d.getDay()); return [this.iso(d), this.iso(t)]; }
+    if (key === "month") return [this.iso(new Date(y, t.getMonth(), 1)), this.iso(t)];
+    if (key === "quarter") return [this.iso(new Date(y, Math.floor(t.getMonth() / 3) * 3, 1)), this.iso(t)];
+    if (key === "year") return [this.iso(new Date(y, 0, 1)), this.iso(t)];
+    if (key === "last7") return [this.iso(shift(-6)), this.iso(t)];
+    if (key === "last30") return [this.iso(shift(-29)), this.iso(t)];
+    if (key === "custom") return [this.state.fromDate, this.state.toDate];
+    return null;
+  }
+
+  get data() {
+    return [
+      { cat: "בירה",     sku: "26621", item: 'סומרסבי סיידר בק 330 מ"ל',              date: "2026-08-24", qty: 18, unit: 3.90, disc: 0 },
+      { cat: "בירה",     sku: "30101", item: '6 קרלסברג 0.0 בק 330 מ"ל ייבוא',        date: "2026-08-24", qty: 12, unit: 3.95, disc: 4 },
+      { cat: "בירה",     sku: "33463", item: "סומרסבי מנגו ליים בק' 330 מ\"ל",        date: "2026-08-21", qty: 24, unit: 3.85, disc: 0 },
+      { cat: "בירה",     sku: "10594", item: 'טובורג מלא גרין חוזר 500 מ"ל',          date: "2026-08-21", qty: 12, unit: 3.80, disc: 6 },
+      { cat: "מוגז",     sku: "32180", item: "קולה ZERO 1.5 ליטר",                    date: "2026-08-18", qty: 36, unit: 3.40, disc: 5 },
+      { cat: "מוגז",     sku: "32178", item: "קוקה קולה 1.5 ליטר",                    date: "2026-08-18", qty: 48, unit: 3.40, disc: 5 },
+      { cat: "מוגז",     sku: "30229", item: 'ק"ק 6 FRIDGE-PACK מבצע',               date: "2026-08-12", qty: 24, unit: 2.95, disc: 10 },
+      { cat: "מוגז",     sku: "30230", item: 'מארז ק"ק ZERO 6 פח FRIDGE-PACK מבצע',  date: "2026-08-12", qty: 18, unit: 2.95, disc: 10 },
+      { cat: "מוגז",     sku: "30217", item: 'סליק קולה ZERO 330 מ"ל מבצע',           date: "2026-08-12", qty: 60, unit: 2.20, disc: 8 },
+      { cat: "מוגז",     sku: "30211", item: 'סליק קוקה קולה 330 מ"ל מבצע',           date: "2026-08-05", qty: 60, unit: 2.20, disc: 8 },
+      { cat: "מוגז",     sku: "31649", item: 'NM מי סודה 250 מ"ל',                    date: "2026-08-05", qty: 36, unit: 2.05, disc: 0 },
+      { cat: "נביעות +", sku: "22843", item: 'נביעות + אפרסק 500 מ"ל',                date: "2026-07-29", qty: 30, unit: 2.35, disc: 5 },
+      { cat: "נביעות +", sku: "33285", item: "נביעות + אבטיח 1.5 ליטר",               date: "2026-07-29", qty: 24, unit: 3.10, disc: 5 },
+      { cat: "FUZE TEA", sku: "32233", item: "FUZE tea בטעם אפרסק 1.5 ליטר",          date: "2026-07-22", qty: 24, unit: 3.60, disc: 0 },
+      { cat: "FUZE TEA", sku: "30879", item: "שרינק FUZE tea בטעם אפרסק 0.5 ליטר",    date: "2026-07-22", qty: 18, unit: 2.75, disc: 6 },
+      { cat: "FUZE TEA", sku: "32231", item: "FUZE tea בטעם מנגו אננס 1.5 ליטר",      date: "2026-07-15", qty: 18, unit: 3.60, disc: 0 },
+      { cat: "FUZE TEA", sku: "31015", item: "שרינק FUZE tea מנגו אננס 0.5 ליטר",     date: "2026-07-15", qty: 12, unit: 2.75, disc: 6 },
+      { cat: 'משק"ל',    sku: "33774", item: 'פריגת משק"ל תפוח 1.5 ליטר',             date: "2026-07-08", qty: 30, unit: 3.25, disc: 0 },
+      { cat: 'משק"ל',    sku: "29448", item: 'פריגת תות בננה 330 מ"ל',                date: "2026-07-08", qty: 24, unit: 2.15, disc: 8 },
+      { cat: 'משק"ל',    sku: "26640", item: 'פריגת לימונענע 330 מ"ל',                date: "2026-07-01", qty: 24, unit: 2.10, disc: 8 },
+    ];
+  }
+
+  // SAP Horizon qualitative Category palette
+  get palette() { return ["#0057d2", "#df1278", "#e76500", "#07838f", "#188918", "#7800a4"]; }
+
+  uom(item) {
+    if (item.includes("מארז")) return "מארז";
+    if (item.includes("סליק")) return "סליק";
+    return "בודדים";
+  }
+
+  total(r) { return r.qty * r.unit * (1 - r.disc / 100); }
+  ils(n) { return "₪" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  ils0(n) { return "₪" + Math.round(n).toLocaleString("en-US"); }
+  fmtDate(iso) { const [y, m, d] = iso.split("-"); return d + "/" + m + "/" + y; }
+
+  arc(from, to, r) {
+    const p = (a) => [100 + r * Math.cos(a * 2 * Math.PI), 100 + r * Math.sin(a * 2 * Math.PI)];
+    const [x1, y1] = p(from), [x2, y2] = p(to);
+    const big = to - from > 0.5 ? 1 : 0;
+    if (to - from >= 0.999) return "M100,100 m-" + r + ",0 a" + r + "," + r + " 0 1,0 " + 2 * r + ",0 a" + r + "," + r + " 0 1,0 " + -2 * r + ",0";
+    return "M100,100 L" + x1.toFixed(2) + "," + y1.toFixed(2) + " A" + r + "," + r + " 0 " + big + ",1 " + x2.toFixed(2) + "," + y2.toFixed(2) + " Z";
+  }
+
+  sortBy(k) {
+    this.setState(s => s.sortKey === k
+      ? { dir: s.dir === "asc" ? "desc" : "asc" }
+      : { sortKey: k, dir: "asc" });
+  }
+
+  renderVals() {
+    const { query, sortKey, dir, dateOpen, preset } = this.state;
+    const q = query.trim().toLowerCase();
+    const range = this.presetRange(preset);
+
+    let rows = this.data.filter(r =>
+      (!q || (r.item + " " + r.sku + " " + r.cat).toLowerCase().includes(q)) &&
+      (!range || (r.date >= range[0] && r.date <= range[1])));
+    if (sortKey) {
+      const key = sortKey === "total" ? (r => this.total(r)) : (r => r[sortKey]);
+      rows = [...rows].sort((a, b) => key(a) > key(b) ? 1 : -1);
+      if (dir === "desc") rows.reverse();
+    }
+
+    const grand = rows.reduce((s, r) => s + this.total(r), 0) || 1;
+
+    // pie by category
+    const catOrder = [];
+    const byCat = {};
+    rows.forEach(r => {
+      if (!(r.cat in byCat)) { byCat[r.cat] = 0; catOrder.push(r.cat); }
+      byCat[r.cat] += this.total(r);
+    });
+    const catList = catOrder.map(c => ({ label: c, value: byCat[c] })).sort((a, b) => b.value - a.value);
+    let acc = 0;
+    const slices = catList.map((c, i) => {
+      const frac = c.value / grand;
+      const d = this.arc(acc, acc + frac, 95);
+      acc += frac;
+      return {
+        label: c.label, color: this.palette[i % this.palette.length], d,
+        pct: Math.round(frac * 100) + "%", amount: this.ils0(c.value),
+      };
+    });
+
+    // top 5 items by ILS
+    const ranked = [...rows].sort((a, b) => this.total(b) - this.total(a)).slice(0, 5);
+    const max = ranked.length ? this.total(ranked[0]) : 1;
+    const topItems = ranked.map((r, i) => ({
+      label: r.item,
+      amount: this.ils0(this.total(r)),
+      pct: Math.round((this.total(r) / grand) * 100) + "%",
+      width: ((this.total(r) / max) * 100).toFixed(1) + "%",
+      color: this.palette[i % this.palette.length],
+    }));
+
+    const th = "padding:10px 12px;text-align:right;font-weight:700;color:var(--sapTextColor);white-space:nowrap;cursor:pointer;user-select:none;border-bottom:2px solid var(--sapList_BorderColor)";
+    const thNum = th + ";text-align:left";
+    const td = "padding:11px 12px;color:var(--sapTextColor);vertical-align:middle;text-align:right;font-weight:500";
+    const tdNum = td + ";text-align:left";
+    const tdMono = tdNum + ";font-family:var(--sapMonospaceFontFamily,monospace);direction:ltr";
+    const tdSku = td + ";font-family:var(--sapMonospaceFontFamily,monospace)";
+    const tdTotal = tdMono + ";font-weight:600;color:var(--sapTitleColor)";
+    const tdUom = td + ";color:var(--sapContent_LabelColor)";
+
+    const colDefs = [
+      { k: "sku",  label: "מוצר",        num: false },
+      { k: "item", label: "תיאור מוצר",  num: false },
+      { k: "date", label: "תאריך",       num: false },
+      { k: "qty",  label: "כמות",        num: true },
+      { k: "uom",  label: "יחידה",       num: false },
+      { k: "unit", label: "מחיר יחידה",  num: true },
+      { k: "disc", label: "% הנחה",      num: true },
+      { k: "total", label: 'סה״כ',       num: true },
+    ];
+    const arrow = (k) => sortKey === k ? (dir === "asc" ? " ↑" : " ↓") : "";
+    const cols = colDefs.map(c => ({
+      label: c.label + arrow(c.k),
+      thStyle: c.num ? thNum : th,
+      sort: () => this.sortBy(c.k),
+    }));
+
+    const catColor = {};
+    catList.forEach((c, i) => catColor[c.label] = this.palette[i % this.palette.length]);
+
+    const hoverIn = (e) => e.currentTarget.style.background = "var(--sapHoverColor)";
+    const hoverOut = (e) => e.currentTarget.style.background = "transparent";
+    const sortedRows = rows.map(r => ({
+      cat: r.cat, sku: r.sku, item: r.item, date: this.fmtDate(r.date),
+      qty: r.qty, uom: this.uom(r.item), unit: this.ils(r.unit),
+      disc: r.disc + "%", total: this.ils(this.total(r)),
+      catStyle: td + ";white-space:nowrap;font-size:13px;font-weight:600;color:" + (catColor[r.cat] || "var(--sapTextColor)"),
+      onEnter: hoverIn, onLeave: hoverOut,
+    }));
+
+    const tdFoot = td.replace("11px", "12px") + ";border-top:2px solid var(--sapList_BorderColor)";
+    const tdFootMono = tdMono + ";border-top:2px solid var(--sapList_BorderColor)";
+
+    // ---- date filter view model ----
+    const presetDefs = [
+      { k: "week", label: "שבוע נוכחי" },
+      { k: "month", label: "חודש נוכחי" },
+      { k: "quarter", label: "רבעון נוכחי" },
+      { k: "year", label: "שנה נוכחית" },
+      { k: "last7", label: "7 הימים האחרונים" },
+      { k: "last30", label: "30 הימים האחרונים" },
+    ];
+    const rowBase = "padding:9px 16px;font-size:14px;cursor:pointer;text-align:right;transition:background .1s;";
+    const rowStyle = (active) => rowBase + (active
+      ? "background:var(--sapList_SelectionBackgroundColor,#e1f4ff);color:var(--sapSelectedColor);font-weight:600;box-shadow:inset 2px 0 0 var(--sapSelectedColor)"
+      : "background:transparent;color:var(--sapTextColor)");
+    const enter = (e) => { if (!e.currentTarget.style.boxShadow) e.currentTarget.style.background = "var(--sapHoverColor)"; };
+    const leave = (e) => { if (!e.currentTarget.style.boxShadow) e.currentTarget.style.background = "transparent"; };
+
+    const presets = presetDefs.map(p => ({
+      label: p.label,
+      style: rowStyle(preset === p.k),
+      select: () => this.setState({ preset: p.k, dateOpen: false }),
+      onEnter: enter, onLeave: leave,
+    }));
+
+    const fieldInput = "border:none;outline:none;font-family:var(--sapFontFamily);font-size:13px;color:var(--sapTextColor);background:transparent;min-width:0";
+    const active = !!range;
+    const fmt = (d) => d ? this.fmtDate(d) : "";
+
+    return {
+      query, cols, sortedRows, slices, topItems,
+      dateOpen, presets,
+      dateRef: (el) => this._dateEl = el,
+      toggleDate: () => this.setState(s => ({ dateOpen: !s.dateOpen })),
+      closeDate: () => this.setState({ dateOpen: false }),
+      clearDate: () => this.setState({ preset: null, dateOpen: false }),
+      selectCustom: () => this.setState({ preset: "custom" }),
+      customRowStyle: rowStyle(preset === "custom"),
+      customEnter: enter, customLeave: leave,
+      dateBtnLabel: active ? (presetDefs.find(p => p.k === preset) || { label: "מותאם" }).label : "תאריכים",
+      dateBtnBg: active ? "var(--sapList_SelectionBackgroundColor,#e1f4ff)" : "#ffffff",
+      dateBtnBorder: active ? "var(--sapSelectedColor)" : "var(--sapField_BorderColor)",
+      dateBtnColor: active ? "var(--sapSelectedColor)" : "var(--sapTextColor)",
+      hasDateFilter: active,
+      dateRangeText: active ? fmt(range[0]) + " – " + fmt(range[1]) : "",
+      fromDate: this.state.fromDate, toDate: this.state.toDate,
+      fromTime: this.state.fromTime, toTime: this.state.toTime,
+      setFromDate: (e) => this.setState({ fromDate: e.target.value, preset: "custom" }),
+      setToDate: (e) => this.setState({ toDate: e.target.value, preset: "custom" }),
+      setFromTime: (e) => this.setState({ fromTime: e.target.value, preset: "custom" }),
+      setToTime: (e) => this.setState({ toTime: e.target.value, preset: "custom" }),
+      dateInputStyle: fieldInput + ";width:88px;direction:ltr;text-align:right",
+      timeInputStyle: fieldInput + ";width:78px;direction:ltr",
+      td, tdNum, tdMono, tdSku, tdTotal, tdUom, tdFoot, tdFootMono,
+      onSearch: (e) => this.setState({ query: e.target.value }),
+      cardStyle: "overflow:hidden",
+      cardBodyStyle: { padding: 0 },
+      grandTotal: this.ils(rows.reduce((s, r) => s + this.total(r), 0)),
+    };
+  }
+}
+</script>
+</body>
+</html>
